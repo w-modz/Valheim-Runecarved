@@ -77,7 +77,17 @@ namespace Runecarved
             { "Charred_Twitcher", 3 },
             { "Asksvin", 2 },
             { "Morgen", 1 },
-            { "FallenValkyrie", 1 }
+            { "FallenValkyrie", 1 },
+
+            // Deep North placeholder counts
+            { "FallenWarrior", 3 },
+            { "Elaking", 3 },
+            { "ElakingLantern", 3 },
+            { "moose", 1 },
+            { "JotunWarrior", 2 },
+            { "JotunWitch", 1 },
+            { "Barka", 1 },
+            { "ElakingMole", 2 }
         };
         private static readonly Dictionary<string, ConfigEntry<int>> Counts =
             new Dictionary<string, ConfigEntry<int>>(StringComparer.Ordinal);

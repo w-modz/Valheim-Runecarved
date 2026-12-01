@@ -13,7 +13,8 @@ namespace Runecarved
         Mountain,
         Plains,
         Mistlands,
-        Ashlands
+        Ashlands,
+        DeepNorth
     }
 
     internal static class RuneDrops
@@ -36,7 +37,8 @@ namespace Runecarved
             { DropGroup.Mountain,    new[] { 0.6f, 0.3f, 0.4f, 0.1f, 0f,  0.2f, 0.1f, 0f,  0f,  0f } },
             { DropGroup.Plains,      new[] { 1.0f, 0.4f, 1.0f, 0.2f, 0.1f, 0.3f, 0.1f, 0f,  0.5f, 0f } },
             { DropGroup.Mistlands,   new[] { 2.0f, 0.5f, 1.5f, 0.3f, 0.2f, 0.4f, 0.2f, 0.2f, 0.2f, 0f } },
-            { DropGroup.Ashlands,    new[] { 3.0f, 1.0f, 2.0f, 0.5f, 0.3f, 0.5f, 0.3f, 0.3f, 0.3f, 0f } }
+            { DropGroup.Ashlands,    new[] { 3.0f, 1.0f, 2.0f, 0.5f, 0.3f, 0.5f, 0.3f, 0.3f, 0.3f, 0f } },
+            { DropGroup.DeepNorth,   new[] { 3.0f, 2.0f, 3.0f, 1.0f, 0.5f, 1.0f, 0.5f, 0.5f, 0.5f, 0f } }
                     };
 
         // Enemy prefab name -> group and multiplier applied to every chance of that group.
@@ -108,6 +110,18 @@ namespace Runecarved
             { "Volture", (DropGroup.Ashlands, 0.5f) },
             { "BlobLava", (DropGroup.Ashlands, 0.5f) },
 
+            // Deep North
+            { "Greydwarf_Frozen", (DropGroup.DeepNorth, 1f) },
+            { "Greydwarf_Shaman_Frozen", (DropGroup.DeepNorth, 1f) },
+            { "FallenWarrior", (DropGroup.DeepNorth, 2f) },
+            { "Elaking", (DropGroup.DeepNorth, 2f) },
+            { "ElakingLantern", (DropGroup.DeepNorth, 2f) },
+            { "moose", (DropGroup.DeepNorth, 4f) },
+            { "JotunWarrior", (DropGroup.DeepNorth, 6f) },
+            { "JotunWitch", (DropGroup.DeepNorth, 10f) },
+            { "Barka", (DropGroup.DeepNorth, 5f) },
+            { "ElakingMole", (DropGroup.DeepNorth, 3f) }
+
             // Bosses are not listed here; see BossDrops.
         };
 
@@ -120,7 +134,11 @@ namespace Runecarved
             { "Dragon", "Jotunheim" },
             { "GoblinKing", null },
             { "SeekerQueen", null },
-            { "Fader", null }
+            { "Fader", null },
+            // Not sure if all variants are needed for the final boss.
+            { "FrozenKing", null },
+            { "FrozenKing_p2", null },
+            { "FrozenKing_p3", null }
         };
 
         private static ConfigEntry<float> starMultiplier;

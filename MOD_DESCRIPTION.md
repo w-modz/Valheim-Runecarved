@@ -203,7 +203,7 @@ Hel and Valheim are not sold.
 
 ### Chest loot
 
-Newly generated loot chests in the Black Forest, Swamp, Mountain, Plains, Mistlands and Ashlands have a 25% chance of extra runes. Each rune is selected independently using the same biome-specific rune weights as enemy drops. Meadows, Ocean and Deep North chests have no rune loot; Valheim runes are excluded. The enemy rune drop-rate modifier does not affect chest loot.
+Newly generated loot chests in the Black Forest, Swamp, Mountain, Plains, Mistlands, Ashlands and Deep North have a 25% chance of extra runes. Each rune is selected independently using the same biome-specific rune weights as enemy drops. Meadows and Ocean chests have no rune loot; Valheim runes are excluded. The enemy rune drop-rate modifier does not affect chest loot.
 
 The **Chest Rune Rate** world modifier is saved per world and defaults to 1x, including in existing worlds. It sets the number of runes in a successful chest: 1x = 1 rune, 2x = 2 runes, 3x = 3 runes, and 4x = 4 runes. The chance remains 25% at every setting. It does not affect enemy or boss drops.
 

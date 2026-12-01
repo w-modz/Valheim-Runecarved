@@ -10,7 +10,7 @@ namespace Runecarved
         private const string DefaultPrefabs =
             "Draugr_Ranged, Surtling, Hatchling, GoblinArcher, GoblinShaman, Gjall, " +
             "DvergerMageFire, DvergerMageIce, Dverger, " +
-            "Charred_Archer, Charred_Mage, Charred_Twitcher";
+            "Charred_Archer, Charred_Mage, Charred_Twitcher, JotunWitch";
         private static readonly HashSet<string> Prefabs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private static ConfigEntry<string> rangedPrefabs;
 

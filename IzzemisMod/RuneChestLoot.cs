@@ -83,7 +83,8 @@ namespace Runecarved
         {
             return prefabName.StartsWith("TreasureChest", StringComparison.OrdinalIgnoreCase) ||
                 prefabName.StartsWith("loot_chest_", StringComparison.OrdinalIgnoreCase) ||
-                prefabName.StartsWith("stonechest", StringComparison.OrdinalIgnoreCase);
+                prefabName.StartsWith("stonechest", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(prefabName, "Morkhalla_ChestAncient", StringComparison.OrdinalIgnoreCase);
         }
 
         private static bool TryGetDropGroup(Heightmap.Biome biome, out DropGroup group)
@@ -96,6 +97,7 @@ namespace Runecarved
                 case Heightmap.Biome.Plains: group = DropGroup.Plains; return true;
                 case Heightmap.Biome.Mistlands: group = DropGroup.Mistlands; return true;
                 case Heightmap.Biome.AshLands: group = DropGroup.Ashlands; return true;
+                case Heightmap.Biome.DeepNorth: group = DropGroup.DeepNorth; return true;
                 default: group = default(DropGroup); return false;
             }
         }

@@ -58,7 +58,10 @@ namespace Runecarved
                 { "Dragon", new[] { "Hatchling", "Wolf" } },
                 { "GoblinKing", new[] { "Goblin", "GoblinArcher" } },
                 { "SeekerQueen", new[] { "Seeker" } },
-                { "Fader", new[] { "Charred_Archer", "Charred_Melee" } }
+                { "Fader", new[] { "Charred_Archer", "Charred_Melee" } },
+                { "FrozenKing", new[] { "JotunWitch", "JotunWarrior" } },
+                { "FrozenKing_p2", new[] { "JotunWitch", "JotunWarrior" } },
+                { "FrozenKing_p3", new[] { "JotunWitch", "JotunWarrior" } }
             });
         private static readonly SummonRule Sentry = new SummonRule(
             "sentry", "Sentry", "runecarved_sentry_summon", "Runecarved_SentryQuery",

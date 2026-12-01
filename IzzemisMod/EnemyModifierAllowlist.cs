@@ -74,7 +74,19 @@ namespace Runecarved
             { "Morgen", ("Ashlands", true) },
             { "FallenValkyrie", ("Ashlands", true) },
             { "Volture", ("Ashlands", false) },
-            { "BlobLava", ("Ashlands", false) }
+            { "BlobLava", ("Ashlands", false) },
+
+            // Deep North
+            { "Greydwarf_Frozen", ("Deep North", false) },
+            { "Greydwarf_Shaman_Frozen", ("Deep North", false) },
+            { "FallenWarrior", ("Deep North", true) },
+            { "Elaking", ("Deep North", true) },
+            { "ElakingLantern", ("Deep North", true) },
+            { "moose", ("Deep North", true) },
+            { "JotunWarrior", ("Deep North", true) },
+            { "JotunWitch", ("Deep North", true) },
+            { "Barka", ("Deep North", true) },
+            { "ElakingMole", ("Deep North", true) }
         };
 
         private static readonly Dictionary<string, ConfigEntry<bool>> Allowed =
