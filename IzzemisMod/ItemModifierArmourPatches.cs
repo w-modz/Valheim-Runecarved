@@ -100,6 +100,61 @@ namespace Runecarved
         {
             hp += ArmourModifiers.Sum(__instance, ModifierEffectType.MaxHealth);
         }
+
+        [HarmonyPatch(typeof(Player), nameof(Player.GetBodyArmor))]
+        internal static class LegendaryArmourConversionPatch
+        {
+            [System.ThreadStatic]
+            private static bool calculating;
+
+            internal static float GetConvertedArmour(Player player)
+            {
+                calculating = true;
+                try
+                {
+                    return Mathf.Max(0f, player.GetBodyArmor());
+                }
+                finally
+                {
+                    calculating = false;
+                }
+            }
+
+            private static void Postfix(Player __instance, ref float __result)
+            {
+                if (!calculating && LegendaryItemCatalog.IsItem(__instance.m_helmetItem, "headdress_of_the_bear"))
+                {
+                    __result = 0f;
+                }
+            }
+        }
+
+        [HarmonyPatch(typeof(Player), nameof(Player.GetTotalFoodValue))]
+        internal static class LegendaryArmourFoodPatch
+        {
+            private static void Postfix(Player __instance, ref float hp, ref float stamina)
+            {
+                if (LegendaryItemCatalog.IsItem(__instance.m_helmetItem, "headdress_of_the_bear"))
+                {
+                    float armour = LegendaryArmourConversionPatch.GetConvertedArmour(__instance);
+                    hp += armour;
+                    stamina += armour;
+                }
+            }
+        }
+
+        [HarmonyPatch(typeof(Attack), nameof(Attack.ModifyDamage))]
+        internal static class LegendaryBearClawDamagePatch
+        {
+            private static void Postfix(Attack __instance, HitData hitData)
+            {
+                if (__instance.m_character is Player player &&
+                    LegendaryItemCatalog.IsItem(__instance.m_weapon, "paws_of_the_bear"))
+                {
+                    hitData.m_damage.m_blunt += player.GetMaxHealth() * 0.2f;
+                }
+            }
+        }
     }
 
     [HarmonyPatch(typeof(Player), nameof(Player.GetEquipmentDodgeStaminaModifier))]

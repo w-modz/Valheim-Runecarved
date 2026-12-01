@@ -26,6 +26,12 @@ namespace Runecarved
         // Identifier of the item's rarity, such as "rare".
         public string RarityId;
 
+        // Identifies the legendary definition separately from its generic modifier rolls
+        public string LegendaryId;
+
+        // Per-item Forsaken power for the Legendary Rag Tunic
+        public string LegendaryPowerId;
+
         // The modifiers rolled for this specific item instance.
         public ModifierRoll[] Modifiers = new ModifierRoll[0];
 
@@ -41,6 +47,8 @@ namespace Runecarved
         private const string LegacyCustomDataKey = CustomDataPrefix;
         private const string VersionKey = CustomDataPrefix + ".version";
         private const string RarityKey = CustomDataPrefix + ".rarity";
+        private const string LegendaryKey = CustomDataPrefix + ".legendary";
+        private const string LegendaryPowerKey = CustomDataPrefix + ".legendary_power";
         private const string HelKey = CustomDataPrefix + ".hel";
         private const string ModifierKeyPrefix = CustomDataPrefix + ".modifier.";
 
@@ -100,7 +108,7 @@ namespace Runecarved
             }
         }
 
-        // Reads a modifier's stored numeric value without deserializing all variant data.
+        // Reads current-format values directly, falling back to legacy JSON when needed
         public static bool TryGetModifierValue(ItemDrop.ItemData item, string modifierId, out float value)
         {
             if (item == null)
@@ -109,9 +117,29 @@ namespace Runecarved
             }
 
             value = 0f;
-            if (item.m_customData == null ||
-                !item.m_customData.TryGetValue(ModifierKeyPrefix + modifierId, out string storedValue))
+            if (item.m_customData == null)
             {
+                return false;
+            }
+
+            if (!item.m_customData.TryGetValue(ModifierKeyPrefix + modifierId, out string storedValue))
+            {
+                if (!item.m_customData.ContainsKey(VersionKey) &&
+                    !item.m_customData.ContainsKey(RarityKey) &&
+                    item.m_customData.ContainsKey(LegacyCustomDataKey) &&
+                    TryLoad(item, out ItemModifierData legacyData) &&
+                    legacyData.Modifiers != null)
+                {
+                    foreach (ModifierRoll modifier in legacyData.Modifiers)
+                    {
+                        if (modifier != null && modifier.Id == modifierId)
+                        {
+                            value = modifier.Value;
+                            return true;
+                        }
+                    }
+                }
+
                 return false;
             }
 
@@ -159,6 +187,14 @@ namespace Runecarved
 
             item.m_customData[VersionKey] = data.Version.ToString(CultureInfo.InvariantCulture);
             item.m_customData[RarityKey] = data.RarityId ?? string.Empty;
+            if (!string.IsNullOrEmpty(data.LegendaryId))
+            {
+                item.m_customData[LegendaryKey] = data.LegendaryId;
+            }
+            if (!string.IsNullOrEmpty(data.LegendaryPowerId))
+            {
+                item.m_customData[LegendaryPowerKey] = data.LegendaryPowerId;
+            }
             if (data.HelTouched)
             {
                 item.m_customData[HelKey] = "1";
@@ -207,6 +243,13 @@ namespace Runecarved
                 return false;
             }
 
+            if (data != null &&
+                !item.m_customData.ContainsKey(VersionKey) &&
+                !item.m_customData.ContainsKey(RarityKey))
+            {
+                return true;
+            }
+
             data = data ?? new ItemModifierData();
             if (item.m_customData.TryGetValue(VersionKey, out string version) &&
                 int.TryParse(version, NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsedVersion))
@@ -217,6 +260,16 @@ namespace Runecarved
             if (item.m_customData.TryGetValue(RarityKey, out string rarity))
             {
                 data.RarityId = rarity;
+            }
+
+            if (item.m_customData.TryGetValue(LegendaryKey, out string legendaryId))
+            {
+                data.LegendaryId = legendaryId;
+            }
+
+            if (item.m_customData.TryGetValue(LegendaryPowerKey, out string legendaryPowerId))
+            {
+                data.LegendaryPowerId = legendaryPowerId;
             }
 
             data.HelTouched = item.m_customData.ContainsKey(HelKey);
@@ -231,12 +284,6 @@ namespace Runecarved
                 }
 
                 string modifierId = entry.Key.Substring(ModifierKeyPrefix.Length);
-                if (!ModifierCatalog.TryGetById(modifierId, out _))
-                {
-                    invalidModifierKeys.Add(entry.Key);
-                    continue;
-                }
-
                 if (float.TryParse(entry.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out float value))
                 {
                     modifiers.Add(new ModifierRoll { Id = modifierId, Value = value });

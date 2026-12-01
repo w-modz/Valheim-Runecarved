@@ -105,6 +105,8 @@ namespace Runecarved
             {
                 Version = data.Version,
                 RarityId = data.RarityId,
+                LegendaryId = data.LegendaryId,
+                LegendaryPowerId = data.LegendaryPowerId,
                 HelTouched = data.HelTouched,
                 Modifiers = modifiers.ToArray()
             };

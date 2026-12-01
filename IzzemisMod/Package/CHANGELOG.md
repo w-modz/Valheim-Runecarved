@@ -5,7 +5,7 @@
 ### Added
 - Eligible starred enemies now gain persistent modifiers, indicated with red particle effects.
 - Enemy modifiers add elemental attacks and resistances, mobility and defensive bonuses, regeneration, projectile enhancements, and more.
-- Bosses now roll two modifiers on spawn, including one boss-specific modifier. 
+- Bosses now roll two modifiers on spawn, including one boss-only modifier. 
 - Bosses and enemies indicate their modifiers beneath their healthbars.
 - Configuration for eligible enemies, ranged modifiers, and enemy summon counts.
 - The cheat-only `spawn_mod` console command for spawning enemies or bosses with modifiers, with tab completion.

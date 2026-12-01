@@ -10,6 +10,7 @@ namespace Runecarved
         public static void Register()
         {
             CommandManager.Instance.AddConsoleCommand(new SetRarityCommand());
+            CommandManager.Instance.AddConsoleCommand(new SpawnLegendaryCommand());
             CommandManager.Instance.AddConsoleCommand(new ModifierCommand());
             CommandManager.Instance.AddConsoleCommand(new RemoveModifierCommand());
             CommandManager.Instance.AddConsoleCommand(new DumpItemDataCommand());
@@ -406,6 +407,13 @@ namespace Runecarved
                     return;
                 }
 
+                if (rarity == "legendary")
+                {
+                    global::Console.instance.Print(
+                        "Legendary items must be created with spawn_legendary.");
+                    return;
+                }
+
                 if (!TryGetEquippedItem(args, 1, out ItemDrop.ItemData item))
                 {
                     return;
@@ -434,10 +442,88 @@ namespace Runecarved
                 }
 
                 data.RarityId = rarity;
+                data.LegendaryId = null;
+                data.LegendaryPowerId = null;
                 ItemModifierDataStore.Save(item, data);
                 ItemRarityVisuals.RefreshEquippedGlow(Player.m_localPlayer);
                 global::Console.instance.Print(
                     $"Set equipped item rarity to '{data.RarityId}'.");
+            }
+        }
+
+        private sealed class SpawnLegendaryCommand : ConsoleCommand
+        {
+            public override string Name => "spawn_legendary";
+            public override bool IsCheat => true;
+            public override string Help => "Spawns a defined Legendary item. Usage: spawn_legendary <legendary_id>.";
+
+            public override List<string> CommandOptionList()
+            {
+                return LegendaryItemCatalog.GetCommandOptions();
+            }
+
+            public override void Run(string[] args)
+            {
+                if (args.Length != 1 || string.IsNullOrWhiteSpace(args[0]))
+                {
+                    global::Console.instance.Print(Help);
+                    return;
+                }
+
+                if (!LegendaryItemCatalog.TryGet(args[0].Trim(), out LegendaryItemDefinition legendary))
+                {
+                    global::Console.instance.Print($"Unknown Legendary item '{args[0]}'.");
+                    return;
+                }
+
+                if (Player.m_localPlayer == null || ObjectDB.instance == null)
+                {
+                    global::Console.instance.Print("A local player and item database are required.");
+                    return;
+                }
+
+                GameObject prefab = ObjectDB.instance.GetItemPrefab(legendary.PrefabName);
+                ItemDrop drop = prefab != null ? prefab.GetComponent<ItemDrop>() : null;
+                if (drop == null || drop.m_itemData == null)
+                {
+                    global::Console.instance.Print($"Legendary base item '{legendary.PrefabName}' was not found.");
+                    return;
+                }
+
+                ItemDrop.ItemData item = drop.m_itemData.Clone();
+                item.m_dropPrefab = prefab;
+                item.m_stack = 1;
+                item.m_customData = new Dictionary<string, string>();
+                var modifiers = new List<ModifierRoll>();
+                foreach (string modifierId in legendary.GenericModifierIds)
+                {
+                    if (!ModifierCatalog.TryGetById(modifierId, out ModifierDefinition modifier) ||
+                        !modifier.IsAllowedOn(item))
+                    {
+                        global::Console.instance.Print(
+                            $"Legendary '{legendary.Id}' has an invalid or incompatible generic modifier '{modifierId}'.");
+                        return;
+                    }
+                    modifiers.Add(new ModifierRoll { Id = modifier.Id, Value = modifier.Roll() });
+                }
+
+                string powerId = legendary.Id == "rag_tunic" ? LegendaryItemEffects.RollForsakenPower() : null;
+                if (legendary.Id == "rag_tunic" && powerId == null)
+                {
+                    global::Console.instance.Print("Cannot create the Legendary Rag Tunic: a Forsaken power is unavailable.");
+                    return;
+                }
+
+                ItemModifierDataStore.Save(item, new ItemModifierData
+                {
+                    RarityId = "legendary",
+                    LegendaryId = legendary.Id,
+                    LegendaryPowerId = powerId,
+                    Modifiers = modifiers.ToArray()
+                });
+                Transform player = Player.m_localPlayer.transform;
+                ItemDrop.DropItem(item, 1, player.position + player.forward * 2f + Vector3.up, Quaternion.identity);
+                global::Console.instance.Print($"Spawned Legendary '{legendary.Id}'.");
             }
         }
 
@@ -539,10 +625,11 @@ namespace Runecarved
                 }
 
                 int modifierCount = GetModifierCount(modifiers);
-                if (modifierCount >= rarityDefinition.MaxModifiers)
+                int maxModifiers = LegendaryItemCatalog.GetModifierLimit(item, data, rarityDefinition);
+                if (modifierCount >= maxModifiers)
                 {
                     global::Console.instance.Print(
-                        $"{rarityDefinition.DisplayName} items can have at most {rarityDefinition.MaxModifiers} modifier(s).");
+                        $"{rarityDefinition.DisplayName} items can have at most {maxModifiers} modifier(s).");
                     return;
                 }
 

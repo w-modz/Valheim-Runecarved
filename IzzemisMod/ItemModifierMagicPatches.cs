@@ -406,6 +406,7 @@ namespace Runecarved
     {
         private static void Postfix(Player __instance, ref float __result)
         {
+            __result += ArmourModifiers.Sum(__instance, ModifierEffectType.EitrRegen);
             AddHeld(__instance.m_rightItem, ref __result);
             if (!ReferenceEquals(__instance.m_leftItem, __instance.m_rightItem))
             {

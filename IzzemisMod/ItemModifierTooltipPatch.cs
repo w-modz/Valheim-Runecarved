@@ -29,6 +29,13 @@ namespace Runecarved
             }
 
             string title = Localization.instance.Localize(item.m_shared.m_name);
+            bool isDefinedLegendary = LegendaryItemCatalog.TryGetForItem(
+                item, data, out LegendaryItemDefinition legendary);
+            if (isDefinedLegendary)
+            {
+                title = legendary.DisplayName;
+            }
+
             if (ItemRarityCatalog.TryGet(data.RarityId, out ItemRarityDefinition rarityDefinition))
             {
                 title +=
@@ -36,9 +43,19 @@ namespace Runecarved
             }
 
             var modifierLines = new List<string>();
+            if (isDefinedLegendary)
+            {
+                modifierLines.Add($"<color=#FFA500>{legendary.UniqueEffectDescription}</color>");
+                if (legendary.Id == "rag_tunic" && !string.IsNullOrEmpty(data.LegendaryPowerId))
+                {
+                    modifierLines.Add($"<color=#FFA500>Forsaken power: {LegendaryItemEffects.GetPowerName(data.LegendaryPowerId)}</color>");
+                }
+            }
             if (data.Modifiers != null)
             {
-                int maxModifiers = rarityDefinition != null ? rarityDefinition.MaxModifiers : int.MaxValue;
+                int maxModifiers = rarityDefinition != null
+                    ? LegendaryItemCatalog.GetModifierLimit(item, data, rarityDefinition)
+                    : int.MaxValue;
                 int index = -1;
                 foreach (ModifierRoll modifier in data.Modifiers)
                 {

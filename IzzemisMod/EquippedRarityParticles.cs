@@ -120,7 +120,12 @@ namespace Runecarved
                     radius = Mathf.Clamp(bounds.extents.magnitude * 0.5f, 0.08f, 0.3f);
                 }
 
-                RarityItemParticles.Ensure(instance.transform, rarity.GlowColor, localCenter, radius);
+                RarityItemParticles.Ensure(
+                    instance.transform,
+                    rarity.GlowColor,
+                    localCenter,
+                    radius,
+                    particleMultiplier: ItemRarityVisuals.GetParticleMultiplier(rarity));
             }
         }
     }

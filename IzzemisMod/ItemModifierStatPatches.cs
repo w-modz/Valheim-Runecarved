@@ -347,15 +347,19 @@ namespace Runecarved
                 return;
             }
 
-            if (ModifierCatalog.TryGetModifierValue(
+            bool hasBackstab = ModifierCatalog.TryGetModifierValue(
                     weapon,
                     ModifierEffectType.BackstabBonus,
                     out _,
-                    out float backstabBonus))
+                    out float backstabBonus);
+            bool legendaryCape = __instance.m_character is Player player &&
+                LegendaryItemCatalog.IsItem(player.m_shoulderItem, "troll_hide_cape");
+            if (hasBackstab || legendaryCape)
             {
                 __state.Weapon = weapon;
                 __state.OriginalBackstabBonus = weapon.m_shared.m_backstabBonus;
-                weapon.m_shared.m_backstabBonus += backstabBonus;
+                weapon.m_shared.m_backstabBonus = (weapon.m_shared.m_backstabBonus + backstabBonus) *
+                    (legendaryCape ? 1.5f : 1f);
             }
 
         }
@@ -444,14 +448,18 @@ namespace Runecarved
                 return;
             }
 
-            if (ModifierCatalog.TryGetModifierValue(
+            bool hasBackstab = ModifierCatalog.TryGetModifierValue(
                     weapon,
                     ModifierEffectType.BackstabBonus,
                     out _,
-                    out float backstabBonus))
+                    out float backstabBonus);
+            bool legendaryCape = __instance.m_owner is Player player &&
+                LegendaryItemCatalog.IsItem(player.m_shoulderItem, "troll_hide_cape");
+            if (hasBackstab || legendaryCape)
             {
                 __state.OriginalBackstabBonus = __instance.m_backstabBonus;
-                __instance.m_backstabBonus += backstabBonus;
+                __instance.m_backstabBonus = (__instance.m_backstabBonus + backstabBonus) *
+                    (legendaryCape ? 1.5f : 1f);
                 __state.ModifiedBackstabBonus = true;
             }
 

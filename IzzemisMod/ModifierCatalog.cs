@@ -401,6 +401,7 @@ namespace Runecarved
             { "skill_knives", new[] { 10f, 20f, 1f } },
             { "skill_polearms", new[] { 10f, 20f, 1f } },
             { "skill_spears", new[] { 10f, 20f, 1f } },
+            { "skill_sneak", new[] { 10f, 20f, 1f } },
             { "skill_swords", new[] { 10f, 20f, 1f } }
         };
 
@@ -481,6 +482,7 @@ namespace Runecarved
             { "skill_knives", 0.2f },
             { "skill_polearms", 0.2f },
             { "skill_spears", 0.2f },
+            { "skill_sneak", 0f },
             { "skill_swords", 0.2f }
         };
 
@@ -590,12 +592,12 @@ namespace Runecarved
             new ModifierDefinition(
                 "eitr_regen",
                 "eitr_regen",
-                "Eitr regeneration while held",
+                "Eitr regeneration",
                 0.2f,
                 ModifierDamageChannel.None,
                 ModifierValueType.Percentage,
                 ModifierEffectType.EitrRegen,
-                ModifierItemCategory.MagicWeapon),
+                ModifierItemCategory.MagicWeapon | ModifierItemCategory.Armour),
             new ModifierDefinition(
                 "magic_extra_projectile",
                 "magic_extra_projectile",
@@ -952,6 +954,7 @@ namespace Runecarved
             SkillDefinition("skill_knives", "Knives", Skills.SkillType.Knives),
             SkillDefinition("skill_polearms", "Polearms", Skills.SkillType.Polearms),
             SkillDefinition("skill_spears", "Spears", Skills.SkillType.Spears),
+            SkillDefinition("skill_sneak", "Sneak", Skills.SkillType.Sneak),
             SkillDefinition("skill_swords", "Swords", Skills.SkillType.Swords)
         };
 

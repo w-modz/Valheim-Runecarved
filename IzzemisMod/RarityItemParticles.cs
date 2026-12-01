@@ -5,12 +5,19 @@ namespace Runecarved
     internal static class RarityItemParticles
     {
         private const string ParticleObjectName = "RunecarvedRarityParticles";
+        private const float EmissionRate = 10f;
+        private const int MaxParticles = 30;
 
-        public static void Apply(ItemDrop itemDrop, Color? color)
+        public static void Apply(ItemDrop itemDrop, Color? color, float particleMultiplier = 1f)
         {
             if (color.HasValue)
             {
-                Ensure(itemDrop.transform, color.Value, Vector3.up * 0.15f, 0.1f);
+                Ensure(
+                    itemDrop.transform,
+                    color.Value,
+                    Vector3.up * 0.15f,
+                    0.1f,
+                    particleMultiplier: particleMultiplier);
             }
             else
             {
@@ -24,7 +31,8 @@ namespace Runecarved
             Vector3 localPosition,
             float radius,
             string objectName = ParticleObjectName,
-            Vector3? shapeScale = null)
+            Vector3? shapeScale = null,
+            float particleMultiplier = 1f)
         {
             Transform existing = parent.Find(objectName);
             ParticleSystem system = existing != null ? existing.GetComponent<ParticleSystem>() : null;
@@ -38,13 +46,16 @@ namespace Runecarved
             }
 
             system.transform.localPosition = localPosition;
+            ParticleSystem.MainModule main = system.main;
+            main.maxParticles = Mathf.RoundToInt(MaxParticles * particleMultiplier);
+            ParticleSystem.EmissionModule emission = system.emission;
+            emission.rateOverTime = EmissionRate * particleMultiplier;
             ParticleSystem.ShapeModule shape = system.shape;
             shape.radius = radius;
             if (shapeScale.HasValue)
             {
                 shape.scale = shapeScale.Value;
             }
-            ParticleSystem.MainModule main = system.main;
             main.startColor = color;
             return system;
         }
@@ -78,13 +89,13 @@ namespace Runecarved
             main.startLifetime = new ParticleSystem.MinMaxCurve(0.8f, 1.4f);
             main.startSpeed = new ParticleSystem.MinMaxCurve(0.2f, 0.5f);
             main.startSize = new ParticleSystem.MinMaxCurve(0.02f, 0.04f);
-            main.maxParticles = 30;
+            main.maxParticles = MaxParticles;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             main.gravityModifier = 0f;
             main.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
 
             ParticleSystem.EmissionModule emission = particles.emission;
-            emission.rateOverTime = 10f;
+            emission.rateOverTime = EmissionRate;
 
             ParticleSystem.ShapeModule shape = particles.shape;
             shape.shapeType = ParticleSystemShapeType.Sphere;

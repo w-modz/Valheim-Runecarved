@@ -121,7 +121,8 @@ namespace Runecarved
 
         internal static bool IsLootlessSummon(Character character)
         {
-            return IsSummon(character) || BossModifierSummons.IsBossSummon(character);
+            return IsSummon(character) || BossModifierSummons.IsBossSummon(character) ||
+                LegendarySkeleton.IsSkeleton(character);
         }
 
         internal static bool IsConfirmedGone(ZDOID id, long serverId)
@@ -458,6 +459,7 @@ namespace Runecarved
         {
             EnemyModifierSummoner.RegisterRpcs();
             BossModifierSummons.RegisterRpcs();
+            LegendarySkeleton.RegisterRpcs();
             EnemyModifierCastSound.Register();
         }
 

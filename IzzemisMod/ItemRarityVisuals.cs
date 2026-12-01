@@ -10,6 +10,12 @@ namespace Runecarved
         private const float DropGlowIntensity = 1.5f;
         private const float EquippedGlowRange = 4f;
         private const float EquippedGlowIntensity = 0.9f;
+        private const float LegendaryParticleMultiplier = 2.5f;
+
+        internal static float GetParticleMultiplier(ItemRarityDefinition rarity)
+        {
+            return rarity.Id == "legendary" ? LegendaryParticleMultiplier : 1f;
+        }
 
         public static bool TryGetRarity(ItemDrop.ItemData item, out ItemRarityDefinition rarity)
         {
@@ -34,7 +40,10 @@ namespace Runecarved
                     new Vector3(0f, 0.25f, 0f),
                     DropGlowRange,
                     DropGlowIntensity);
-                RarityItemParticles.Apply(itemDrop, rarity.GlowColor);
+                RarityItemParticles.Apply(
+                    itemDrop,
+                    rarity.GlowColor,
+                    GetParticleMultiplier(rarity));
             }
             else
             {

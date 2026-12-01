@@ -135,6 +135,12 @@ namespace Runecarved
             }
 
             ItemRarityCatalog.TryGet(data.RarityId, out ItemRarityDefinition rarity);
+            if (rarity != null && rarity.Id == "legendary" && name != "Hel")
+            {
+                message = "Only a Rune of Hel can be used on Legendary items.";
+                return false;
+            }
+
             bool destroysItem = name == "Muspelheim" || name == "Nidavellir";
             if (data.HelTouched && !destroysItem)
             {
@@ -328,12 +334,16 @@ namespace Runecarved
             bool commit,
             out string message)
         {
-            if (!RequireRarity(rarity, "epic", out message))
+            if (rarity == null || (rarity.Id != "epic" && rarity.Id != "legendary"))
             {
+                message = "This rune only works on Epic or Legendary items.";
                 return false;
             }
 
-            ModifierDefinition bonus = modifiers.Count < HelMaxModifiers
+            int maxModifiers = rarity.Id == "legendary"
+                ? LegendaryItemCatalog.GetModifierLimit(target, data, rarity) + 1
+                : HelMaxModifiers;
+            ModifierDefinition bonus = modifiers.Count < maxModifiers
                 ? PickNewModifier(target, modifiers, null)
                 : null;
             var outcomes = new List<string> { "destroy" };
@@ -510,6 +520,7 @@ namespace Runecarved
             foreach (ModifierDefinition definition in ModifierCatalog.All)
             {
                 if (definition.Id != excludedId &&
+                    ModifierCatalog.GetWeight(definition.Id) > 0f &&
                     definition.IsAllowedOn(target) &&
                     !modifiers.Exists(m => m.Id == definition.Id))
                 {
@@ -616,7 +627,9 @@ namespace Runecarved
             }
 
             ModifierItemCategory chosenCategory = categories[UnityEngine.Random.Range(0, categories.Count)];
-            var pool = ModifierCatalog.All.Where(d => (d.AllowedItemCategories & chosenCategory) != 0).ToList();
+            var pool = ModifierCatalog.All.Where(d =>
+                (d.AllowedItemCategories & chosenCategory) != 0 &&
+                ModifierCatalog.GetWeight(d.Id) > 0f).ToList();
             ModifierDefinition chosen = pool[UnityEngine.Random.Range(0, pool.Count)];
             ItemDrop.ItemData item = CreateRuneItem(
                 ValheimRuneName,
