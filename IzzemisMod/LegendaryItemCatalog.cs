@@ -48,7 +48,7 @@ namespace Runecarved
                 "Converts total armour into maximum health and stamina", "armour_movespeed"),
             new LegendaryItemDefinition(
                 "bone_tower_shield", "ShieldBoneTower", "Legendary Bone Tower Shield",
-                "Successful blocks have a 20% chance to summon one friendly skeleton", "movement_penalty"),
+                "Successful blocks have a 20% chance to summon one friendly skeleton; unequipping dismisses it", "movement_penalty"),
             new LegendaryItemDefinition(
                 "paws_of_the_bear", "FistBjornClaw", "Legendary Paws of the Bear",
                 "Attacks deal bonus blunt damage equal to 20% of maximum health", "adrenaline_gain")

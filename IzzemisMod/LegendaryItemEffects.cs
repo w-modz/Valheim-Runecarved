@@ -77,6 +77,7 @@ namespace Runecarved
             UpdatePower(effects, state, alive ? chest : null);
             UpdateShield(effects, state,
                 alive && LegendaryItemCatalog.IsItem(chest, "leather_tunic") ? chest : null, dt);
+            LegendarySkeleton.UpdatePending(player);
         }
 
         private static void UpdatePower(SEMan effects, State state, ItemDrop.ItemData item)
