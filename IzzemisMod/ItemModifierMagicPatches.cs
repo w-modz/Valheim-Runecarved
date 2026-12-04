@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using HarmonyLib;
@@ -8,6 +9,19 @@ namespace Runecarved
     internal static class MagicWeaponInfo
     {
         private static readonly Dictionary<string, bool> AoeCache = new Dictionary<string, bool>();
+
+        public static bool HasDelayedExtraProjectile(ItemDrop.ItemData item)
+        {
+            string prefab = item?.m_dropPrefab != null ? item.m_dropPrefab.name : null;
+            return string.Equals(prefab, "StaffThunderBlood", System.StringComparison.Ordinal) ||
+                string.Equals(prefab, "StaffOrbofAhri", System.StringComparison.Ordinal);
+        }
+
+        public static bool IsEchoSpike(ItemDrop.ItemData item)
+        {
+            return item?.m_dropPrefab != null &&
+                string.Equals(item.m_dropPrefab.name, "StaffOrbofAhri", System.StringComparison.Ordinal);
+        }
 
         public static bool FiresProjectile(ItemDrop.ItemData item)
         {
@@ -61,6 +75,71 @@ namespace Runecarved
             }
 
             return false;
+        }
+    }
+
+    internal static class DelayedMagicProjectile
+    {
+        private const float DelaySeconds = 0.2f;
+
+        internal static void TrySchedule(
+            IProjectile projectile, Character owner, Vector3 velocity, float hitNoise,
+            HitData hit, ItemDrop.ItemData item, ItemDrop.ItemData ammo, Attack attack)
+        {
+            if (owner == null || owner != Player.m_localPlayer ||
+                !MagicWeaponInfo.HasDelayedExtraProjectile(item) ||
+                !ModifierCatalog.TryGetModifierValue(
+                    item, ModifierEffectType.MagicExtraProjectile, out _, out float chance) ||
+                Random.value >= chance)
+            {
+                return;
+            }
+
+            if (!(projectile is Component original) || attack.m_attackProjectile == null)
+            {
+                Jotunn.Logger.LogWarning("Cannot create delayed magic projectile: the original projectile or its prefab is unavailable.");
+                return;
+            }
+
+            owner.StartCoroutine(SpawnAfterDelay(
+                owner, attack.m_attackProjectile, original.transform.position, original.transform.rotation,
+                velocity, hitNoise, hit?.Clone(), item, ammo, attack.m_spawnOnHit, attack.m_spawnOnHitChance));
+        }
+
+        private static IEnumerator SpawnAfterDelay(
+            Character owner, GameObject prefab, Vector3 position, Quaternion rotation,
+            Vector3 velocity, float hitNoise, HitData hit, ItemDrop.ItemData item,
+            ItemDrop.ItemData ammo, GameObject spawnOnHit, float spawnOnHitChance)
+        {
+            yield return new WaitForSeconds(DelaySeconds);
+            if (owner == null || prefab == null)
+            {
+                yield break;
+            }
+
+            GameObject clone = UnityEngine.Object.Instantiate(prefab, position, rotation);
+            IProjectile extra = clone.GetComponent<IProjectile>();
+            if (extra == null)
+            {
+                ZNetView view = clone.GetComponent<ZNetView>();
+                if (view != null && view.IsValid())
+                {
+                    view.Destroy();
+                }
+                else
+                {
+                    UnityEngine.Object.Destroy(clone);
+                }
+                Jotunn.Logger.LogWarning($"Cannot create delayed magic projectile: prefab '{prefab.name}' has no projectile component.");
+                yield break;
+            }
+
+            extra.Setup(owner, velocity, hitNoise, hit, item, ammo);
+            if (spawnOnHitChance > 0f && spawnOnHit != null && extra is Projectile spawned)
+            {
+                spawned.m_spawnOnHit = spawnOnHit;
+                spawned.m_spawnOnHitChance = spawnOnHitChance;
+            }
         }
     }
 

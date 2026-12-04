@@ -89,6 +89,7 @@ namespace Runecarved
             ItemDrop.ItemData weapon = __instance.m_weapon;
             if (Firing ||
                 weapon == null ||
+                MagicWeaponInfo.HasDelayedExtraProjectile(weapon) ||
                 PerBurstUsage(__instance) ||
                 !(ModifierCatalog.TryGetModifierValue(
                     weapon,

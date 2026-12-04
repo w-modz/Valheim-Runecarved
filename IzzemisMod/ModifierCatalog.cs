@@ -183,8 +183,14 @@ namespace Runecarved
                 return false;
             }
 
-            if ((EffectType == ModifierEffectType.MagicExtraProjectile ||
-                 EffectType == ModifierEffectType.SummonRoots) &&
+            if (EffectType == ModifierEffectType.MagicExtraProjectile &&
+                item.m_shared.m_skillType != Skills.SkillType.ElementalMagic &&
+                !MagicWeaponInfo.IsEchoSpike(item))
+            {
+                return false;
+            }
+
+            if (EffectType == ModifierEffectType.SummonRoots &&
                 item.m_shared.m_skillType != Skills.SkillType.ElementalMagic)
             {
                 return false;

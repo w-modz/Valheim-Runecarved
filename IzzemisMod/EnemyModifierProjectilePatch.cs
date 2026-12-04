@@ -67,6 +67,8 @@ namespace Runecarved
             velocity *= speedMultiplier;
             projectile.Setup(owner, velocity, hitNoise, hit, item, ammo);
 
+            DelayedMagicProjectile.TrySchedule(projectile, owner, velocity, hitNoise, hit, item, ammo, attack);
+
             if (extraProjectiles == 0)
             {
                 return;
